@@ -23,6 +23,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          fetch-tags: true
+
+      # actions/checkout then fetches COMMIT:refs/tags/NAME, which turns an
+      # annotated tag into a lightweight ref that git describe ignores.
+      - name: Restore annotated version tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
 
       - name: Install build dependencies
         run: |
@@ -41,7 +48,8 @@ jobs:
             -DENABLE_TOOLS=ON \
             -DDAVIX_TESTS=ON \
             -DENABLE_THIRD_PARTY_COPY=OFF \
-            -DCMAKE_INSTALL_PREFIX=/usr
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DDAVIX_GIT_DESCRIBE="${GITHUB_REF_NAME}"
 
       - name: Build
         run: cmake --build build

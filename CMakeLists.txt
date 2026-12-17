@@ -10,13 +10,24 @@ project (davix)
 find_package(Python COMPONENTS Interpreter REQUIRED)
 
 #-------------------------------------------------------------------------------
+# Optional override for CI: actions/checkout rewrites annotated tags as
+# lightweight commit refs, so git describe (annotated-only) fails there.
+#-------------------------------------------------------------------------------
+set(DAVIX_GIT_DESCRIBE "" CACHE STRING "Override git describe string passed to genversion.py")
+if(DAVIX_GIT_DESCRIBE)
+  set(_davix_genversion_version --custom-version "${DAVIX_GIT_DESCRIBE}")
+else()
+  set(_davix_genversion_version)
+endif()
+
+#-------------------------------------------------------------------------------
 # Regenerate include/davix/features.hpp and version.cmake at _build_ time
 #-------------------------------------------------------------------------------
 add_custom_target(GenerateVersionInfo ALL DEPENDS Version)
 add_custom_command(
   OUTPUT Version
-  COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/genversion.py --template include/davix/features.hpp.in --out include/davix/features.hpp
-  COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/genversion.py --template version.cmake.in --out version.cmake
+  COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/genversion.py --template include/davix/features.hpp.in --out include/davix/features.hpp ${_davix_genversion_version}
+  COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/genversion.py --template version.cmake.in --out version.cmake ${_davix_genversion_version}
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
@@ -25,7 +36,7 @@ add_custom_command(
 # only regenerates it at compile time.
 #-------------------------------------------------------------------------------
 execute_process(
-  COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/genversion.py --template version.cmake.in --out version.cmake
+  COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/genversion.py --template version.cmake.in --out version.cmake ${_davix_genversion_version}
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 

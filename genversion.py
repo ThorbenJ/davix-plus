@@ -198,7 +198,8 @@ def sh(cmd):
     retcode = process.poll()
 
     if retcode:
-        raise Exception("Command {0} exited with code {1}".format(cmd, retcode))
+        err = output.decode("utf-8", "replace").strip()
+        raise Exception("Command {0} exited with code {1}: {2}".format(cmd, retcode, err))
 
     return output.decode("utf-8")
 
@@ -266,7 +267,7 @@ def main():
 
     if not args.custom_version:
       ensureRunningInGitRepo(args)
-      gitDescribe = GitDescribe(sh("git describe --abbrev=7 --dirty").strip())
+      gitDescribe = GitDescribe(sh("git describe --tags --abbrev=7 --dirty").strip())
     else:
       gitDescribe = GitDescribe(args.custom_version)
 
