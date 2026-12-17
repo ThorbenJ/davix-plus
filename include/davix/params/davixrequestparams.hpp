@@ -438,6 +438,32 @@ public:
 
     /// current staging directory, or empty if unset
     const std::string & getStagingDirectory() const;
+
+    /// absolute base URL of the Nextcloud files tree (open() URLs sit under this).
+    /// Not parsed from the object URL.
+    void setNextcloudFilesRoot(const std::string & url);
+    const std::string & getNextcloudFilesRoot() const;
+
+    /// absolute base URL of the Nextcloud uploads collection, typically
+    /// .../uploads/{userid}. Not parsed from the object URL.
+    void setNextcloudUploadsRoot(const std::string & url);
+    const std::string & getNextcloudUploadsRoot() const;
+
+    /// Nextcloud username used for the uploads collection. Not parsed from the object URL.
+    void setNextcloudUserId(const std::string & userid);
+    const std::string & getNextcloudUserId() const;
+
+    /// size at or above which write-close uses chunked upload v2. Default 100 MiB.
+    void setNextcloudChunkThreshold(dav_size_t bytes);
+    dav_size_t getNextcloudChunkThreshold() const;
+
+    /// size of each chunk except the last. Default 10 MiB, must be >= 5 MiB.
+    void setNextcloudChunkSize(dav_size_t bytes);
+    dav_size_t getNextcloudChunkSize() const;
+
+    /// enable or disable Nextcloud chunked upload. Default true.
+    void setNextcloudChunking(bool enabled);
+    bool getNextcloudChunking() const;
 private:
 
    // dptr

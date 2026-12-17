@@ -121,7 +121,13 @@ struct RequestParamsInternal{
         _support_100continue(true),
         _accepted_retry(180), // wait for half an hour by default
         _accepted_delay(10),
-        _staging_directory()
+        _staging_directory(),
+        _nc_files_root(),
+        _nc_uploads_root(),
+        _nc_userid(),
+        _nc_chunk_threshold(100ULL * 1024ULL * 1024ULL),
+        _nc_chunk_size(10ULL * 1024ULL * 1024ULL),
+        _nc_chunking(true)
     {
         timespec_clear(&connexion_timeout);
         timespec_clear(&ops_timeout);
@@ -174,7 +180,13 @@ struct RequestParamsInternal{
         _support_100continue(param_private._support_100continue),
         _accepted_retry(param_private._accepted_retry),
         _accepted_delay(param_private._accepted_delay),
-        _staging_directory(param_private._staging_directory) {
+        _staging_directory(param_private._staging_directory),
+        _nc_files_root(param_private._nc_files_root),
+        _nc_uploads_root(param_private._nc_uploads_root),
+        _nc_userid(param_private._nc_userid),
+        _nc_chunk_threshold(param_private._nc_chunk_threshold),
+        _nc_chunk_size(param_private._nc_chunk_size),
+        _nc_chunking(param_private._nc_chunking) {
 
         timespec_copy(&(connexion_timeout), &(param_private.connexion_timeout));
         timespec_copy(&(ops_timeout), &(param_private.ops_timeout));
@@ -257,6 +269,13 @@ struct RequestParamsInternal{
 
     // POSIX write staging directory (empty = DAVIX_STAGING_AREA or /tmp)
     std::string _staging_directory;
+
+    std::string _nc_files_root;
+    std::string _nc_uploads_root;
+    std::string _nc_userid;
+    dav_size_t _nc_chunk_threshold;
+    dav_size_t _nc_chunk_size;
+    bool _nc_chunking;
 
     // method
     inline void regenerateStateUid(){
@@ -636,6 +655,54 @@ void RequestParams::setStagingDirectory(const std::string & path) {
 
 const std::string & RequestParams::getStagingDirectory() const {
   return d_ptr->_staging_directory;
+}
+
+void RequestParams::setNextcloudFilesRoot(const std::string & url) {
+  d_ptr->_nc_files_root = url;
+}
+
+const std::string & RequestParams::getNextcloudFilesRoot() const {
+  return d_ptr->_nc_files_root;
+}
+
+void RequestParams::setNextcloudUploadsRoot(const std::string & url) {
+  d_ptr->_nc_uploads_root = url;
+}
+
+const std::string & RequestParams::getNextcloudUploadsRoot() const {
+  return d_ptr->_nc_uploads_root;
+}
+
+void RequestParams::setNextcloudUserId(const std::string & userid) {
+  d_ptr->_nc_userid = userid;
+}
+
+const std::string & RequestParams::getNextcloudUserId() const {
+  return d_ptr->_nc_userid;
+}
+
+void RequestParams::setNextcloudChunkThreshold(dav_size_t bytes) {
+  d_ptr->_nc_chunk_threshold = bytes;
+}
+
+dav_size_t RequestParams::getNextcloudChunkThreshold() const {
+  return d_ptr->_nc_chunk_threshold;
+}
+
+void RequestParams::setNextcloudChunkSize(dav_size_t bytes) {
+  d_ptr->_nc_chunk_size = bytes;
+}
+
+dav_size_t RequestParams::getNextcloudChunkSize() const {
+  return d_ptr->_nc_chunk_size;
+}
+
+void RequestParams::setNextcloudChunking(bool enabled) {
+  d_ptr->_nc_chunking = enabled;
+}
+
+bool RequestParams::getNextcloudChunking() const {
+  return d_ptr->_nc_chunking;
 }
 
 // suppress useless warning

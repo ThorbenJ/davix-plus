@@ -60,7 +60,9 @@ namespace RequestProtocol{
         // Use Swift API
         Swift,
         // Use CS3 API
-        CS3
+        CS3,
+        // Use Nextcloud WebDAV (chunked upload v2 on write-close)
+        Nextcloud
     };
 }
 
