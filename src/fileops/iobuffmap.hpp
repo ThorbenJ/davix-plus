@@ -92,6 +92,12 @@ public:
     virtual dav_ssize_t write(IOChainContext & iocontext, const void* buf, dav_size_t count);
 
     //
+    virtual dav_ssize_t pwrite(IOChainContext & iocontext, const void* buf, dav_size_t count, dav_off_t offset);
+
+    //
+    virtual int stagingFd(IOChainContext & iocontext);
+
+    //
     virtual dav_off_t lseek(IOChainContext & iocontext, dav_off_t offset, int flags);
 
     //

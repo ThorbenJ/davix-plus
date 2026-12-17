@@ -131,6 +131,14 @@ dav_ssize_t HttpIOChain::write(IOChainContext & iocontext, const void *buf, dav_
     CHAIN_FORWARD(write(iocontext, buf, count));
 }
 
+dav_ssize_t HttpIOChain::pwrite(IOChainContext & iocontext, const void *buf, dav_size_t count, dav_off_t offset){
+    CHAIN_FORWARD(pwrite(iocontext, buf, count, offset));
+}
+
+int HttpIOChain::stagingFd(IOChainContext & iocontext){
+    CHAIN_FORWARD(stagingFd(iocontext));
+}
+
 bool HttpIOChain::writeFromBuffer(IOChainContext&  iocontext, const char* buff,
                                   dav_size_t size, const std::string& uploadId,
                                   std::vector<std::string>& etags,

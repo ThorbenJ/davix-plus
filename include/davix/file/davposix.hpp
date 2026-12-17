@@ -330,6 +330,14 @@ public:
     dav_ssize_t pwrite64(DAVIX_FD* fd, const void* buffer, dav_size_t count, dav_off_t offset, DavixError** err);
 
     /**
+      @brief return the local staging file descriptor for an open write handle.
+
+      The descriptor is owned by Davix; do not close it. Returns -1 if this
+      handle has no staging file (read-only open, or not yet opened for write).
+     */
+    int fileno(DAVIX_FD* fd, DavixError** err);
+
+    /**
       @brief pread_vec a file in a POSIX-like approach with HTTP(S).
 
             Vector read operation.

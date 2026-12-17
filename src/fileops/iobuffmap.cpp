@@ -318,19 +318,30 @@ HttpIOBuffer::~HttpIOBuffer(){
     delete _read_req;
 }
 
-IOBufferLocalFile* createLocalBuffer(){
-    std::string staging_area = EnvUtils::getStagingAreaValue();
-    staging_area += "/.davix_tmp_file_XXXXXX";
+static std::string stagingDirectory(IOChainContext & iocontext){
+    (void) iocontext;
+    return EnvUtils::getStagingAreaValue();
+}
 
-    char buffer[1024];
-    strncpy(buffer, staging_area.c_str(), 1023);
+IOBufferLocalFile* createLocalBuffer(const std::string & staging_area){
+    std::string pattern = staging_area;
+    if(!pattern.empty() && pattern[pattern.size()-1] != '/')
+        pattern += '/';
+    pattern += ".davix_tmp_file_XXXXXX";
+
+    std::vector<char> buffer(pattern.size() + 1);
+    memcpy(&buffer[0], pattern.c_str(), pattern.size() + 1);
 
     int fd;
-    if( (fd = mkstemp(buffer)) < 0){
-        DAVIX_SLOG(DAVIX_LOG_TRACE, DAVIX_LOG_CHAIN, "Error during temporary file creation for HTTPIO {}: {}", buffer, strerror(errno));
+    if( (fd = mkstemp(&buffer[0])) < 0){
+        DAVIX_SLOG(DAVIX_LOG_TRACE, DAVIX_LOG_CHAIN, "Error during temporary file creation for HTTPIO {}: {}", &buffer[0], strerror(errno));
         return NULL;
     }
-    return new IOBufferLocalFile(fd, buffer);
+    return new IOBufferLocalFile(fd, &buffer[0]);
+}
+
+static bool wantWrite(int flags){
+    return (flags & O_RDWR) || (flags & O_WRONLY);
 }
 
 bool HttpIOBuffer::open(IOChainContext & iocontext, int flags){
@@ -354,11 +365,10 @@ bool HttpIOBuffer::open(IOChainContext & iocontext, int flags){
     }catch(DavixException & e){
         if(e.code() == StatusCode::FileNotFound
                 &&  (flags & O_CREAT)
-                && ((flags & O_RDWR) || (flags  & O_WRONLY))){
+                && wantWrite(flags)){
             _file_size = 0;
             _file_exist = false;
             _opened = true;
-            _local.reset(createLocalBuffer());
         } else if (e.code() == StatusCode::PermissionRefused
                 && (flags == O_RDONLY)) {
           std::string errmsg = e.what();
@@ -374,6 +384,24 @@ bool HttpIOBuffer::open(IOChainContext & iocontext, int flags){
 
         if (!_opened) {
           throw e;
+        }
+    }
+
+    if(wantWrite(flags) && _local.get() == NULL){
+        _local.reset(createLocalBuffer(stagingDirectory(iocontext)));
+        if(_local.get() == NULL){
+            throw DavixException(davix_scope_io_buff(), StatusCode::SystemError,
+                                 std::string("Impossible to create staging file: ").append(strerror(errno)));
+        }
+        if(_file_exist && !(flags & O_TRUNC)){
+            DAVIX_SLOG(DAVIX_LOG_TRACE, DAVIX_LOG_CHAIN, "Open-for-update: GET {} into staging fd {}", iocontext._uri, _local->_fd);
+            _start->readToFd(iocontext, _local->_fd, 0);
+            if(lseek(_local->_fd, 0, SEEK_SET) < 0){
+                throw DavixException(davix_scope_io_buff(), StatusCode::SystemError,
+                                     std::string("Impossible to rewind staging file: ").append(strerror(errno)));
+            }
+        }else{
+            _file_size = 0;
         }
     }
 
@@ -535,7 +563,53 @@ dav_ssize_t HttpIOBuffer::write(IOChainContext & iocontext, const void *buf, dav
         }
     }while(write_len >0);
 
+    if(_pos > (dav_off_t)_file_size)
+        _file_size = static_cast<dav_size_t>(_pos);
+
     return (count - write_len);
+}
+
+dav_ssize_t HttpIOBuffer::pwrite(IOChainContext & iocontext, const void *buf, dav_size_t count, dav_off_t offset){
+    (void) iocontext;
+    std::lock_guard<std::recursive_mutex> l(_rwlock);
+
+    if(!_opened) {
+        throw DavixException(davix_scope_io_buff(), StatusCode::SystemError, "Impossible to write, descriptor has not been opened");
+    }
+
+    if(_local.get() == NULL) {
+        throw DavixException(davix_scope_io_buff(), StatusCode::SystemError, "Impossible to write, no buffer. (file was opened only for reading?)");
+    }
+
+    dav_size_t write_len = count;
+    const char* p = static_cast<const char*>(buf);
+    dav_off_t cur = offset;
+
+    while(write_len > 0){
+        dav_ssize_t ret = ::pwrite(_local->_fd, p, static_cast<size_t>(write_len), cur);
+        if (ret == -1 && errno == EINTR) {
+            continue;
+        } else if (ret < 0) {
+            throw DavixException(davix_scope_io_buff(),
+                                   StatusCode::SystemError, std::string("Impossible to write to fd").append(strerror(errno)));
+        } else {
+            p += ret;
+            cur += ret;
+            write_len -= ret;
+        }
+    }
+
+    if(cur > (dav_off_t)_file_size)
+        _file_size = static_cast<dav_size_t>(cur);
+
+    return static_cast<dav_ssize_t>(count);
+}
+
+int HttpIOBuffer::stagingFd(IOChainContext & iocontext){
+    (void) iocontext;
+    if(_local.get() == NULL)
+        return -1;
+    return _local->_fd;
 }
 
 

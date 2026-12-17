@@ -674,23 +674,37 @@ dav_ssize_t DavPosix::pread64(DAVIX_FD *fd, void *buf, dav_size_t count, dav_off
 }
 
 ssize_t DavPosix::pwrite(DAVIX_FD* fd, const void* buf, size_t count, off_t offset, DavixError** err){
-    (void) fd;
-    (void) buf;
-    (void) count;
-    (void) offset;
-    DAVIX_SCOPE_TRACE(DAVIX_LOG_POSIX, fun_pwrite);
-    DavixError::setupError(err, davix_scope_io_buff(), StatusCode::OperationNonSupported, "Operation pwrite Not supported");
-    return -1;
+    return static_cast<ssize_t>(pwrite64(fd, buf, static_cast<dav_size_t>(count), static_cast<dav_off_t>(offset), err));
 }
 
 dav_ssize_t DavPosix::pwrite64(DAVIX_FD *fd, const void *buf, dav_size_t count, dav_off_t offset, DavixError **err){
-    (void) fd;
-    (void) buf;
-    (void) count;
-    (void) offset;
     DAVIX_SCOPE_TRACE(DAVIX_LOG_POSIX, fun_pwrite);
-    DavixError::setupError(err, davix_scope_io_buff(), StatusCode::OperationNonSupported, "Operation pwrite Not supported");
-    return -1;
+    dav_ssize_t ret =-1;
+    DavixError* tmp_err=NULL;
+
+    TRY_DAVIX{
+        if( davix_check_rw_fd(fd, &tmp_err) ==0){
+            ret = fd->io_handler.pwrite(fd->io_context, buf, count, offset);
+        }
+    }CATCH_DAVIX(&tmp_err)
+
+    DavixError::propagateError(err, tmp_err);
+    return ret;
+}
+
+int DavPosix::fileno(DAVIX_FD* fd, DavixError** err){
+    DAVIX_SCOPE_TRACE(DAVIX_LOG_POSIX, fun_fileno);
+    int ret = -1;
+    DavixError* tmp_err=NULL;
+
+    TRY_DAVIX{
+        if( davix_check_rw_fd(fd, &tmp_err) ==0){
+            ret = fd->io_handler.stagingFd(fd->io_context);
+        }
+    }CATCH_DAVIX(&tmp_err)
+
+    DavixError::propagateError(err, tmp_err);
+    return ret;
 }
 
 dav_ssize_t DavPosix::preadVec(DAVIX_FD* fd, const DavIOVecInput * input_vec,

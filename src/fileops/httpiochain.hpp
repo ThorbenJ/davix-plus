@@ -157,6 +157,12 @@ public:
     // sequential write
     virtual dav_ssize_t write(IOChainContext & iocontext, const void* buf, dav_size_t count);
 
+    // position independent write against the staging file (POSIX pwrite)
+    virtual dav_ssize_t pwrite(IOChainContext & iocontext, const void* buf, dav_size_t count, dav_off_t offset);
+
+    // staging file descriptor for an open write handle, or -1 if none
+    virtual int stagingFd(IOChainContext & iocontext);
+
     // write provided contents
     virtual dav_ssize_t writeFromProvider(IOChainContext & iocontext, ContentProvider &provider);
 
