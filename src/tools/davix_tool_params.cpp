@@ -67,6 +67,13 @@ const std::string scope_params = "Davix::Tools::Params";
 #define OS_PROJECT_ID          1029
 #define SWIFT_LISTING_MODE     1030
 #define SWIFT_ACCOUNT          1031
+#define PROTOCOL_OPT           1032
+#define NC_FILES_ROOT          1033
+#define NC_UPLOADS_ROOT        1034
+#define NC_USERID              1035
+#define NC_CHUNK_THRESHOLD     1036
+#define NC_CHUNK_SIZE          1037
+#define STAGING_DIR            1038
 
 // LONG OPTS
 
@@ -84,7 +91,14 @@ const std::string scope_params = "Davix::Tools::Params";
 {"timeout", required_argument, 0, TIMEOUT_OPS }, \
 {"trace", required_argument, 0, TRACE_OPTIONS }, \
 {"infile", required_argument, 0, HAS_INPUT_FILE }, \
-{"version", no_argument, 0, 'V'}
+{"version", no_argument, 0, 'V'}, \
+{"protocol", required_argument, 0, PROTOCOL_OPT }, \
+{"nc-files-root", required_argument, 0, NC_FILES_ROOT }, \
+{"nc-uploads-root", required_argument, 0, NC_UPLOADS_ROOT }, \
+{"nc-userid", required_argument, 0, NC_USERID }, \
+{"nc-chunk-threshold", required_argument, 0, NC_CHUNK_THRESHOLD }, \
+{"nc-chunk-size", required_argument, 0, NC_CHUNK_SIZE }, \
+{"staging-dir", required_argument, 0, STAGING_DIR }
 
 #define SECURITY_LONG_OPTIONS \
 {"cert",  required_argument,       0, 'E' }, \
@@ -215,6 +229,36 @@ static void set_redirection_opt(RequestParams & params, const std::string & redi
                                                redir_opt, argv));
 }
 
+
+static void set_protocol_opt(RequestParams & params, const std::string & proto, char** argv){
+    const std::string str_opt[] = {
+        "auto", "http", "webdav", "s3", "azure", "gcloud", "swift", "cs3", "nextcloud"
+    };
+    const RequestProtocol::Protocol mode_opt[] = {
+        RequestProtocol::Auto, RequestProtocol::Http, RequestProtocol::Webdav,
+        RequestProtocol::AwsS3, RequestProtocol::Azure, RequestProtocol::Gcloud,
+        RequestProtocol::Swift, RequestProtocol::CS3, RequestProtocol::Nextcloud
+    };
+    params.setProtocol(*match_option(str_opt, str_opt+sizeof(str_opt)/sizeof(str_opt[0]),
+                                     mode_opt, mode_opt + sizeof(mode_opt)/sizeof(mode_opt[0]),
+                                     proto, argv));
+}
+
+static dav_size_t parse_size_bytes(const std::string & opt, char** argv){
+    char* endp = NULL;
+    unsigned long long v = strtoull(opt.c_str(), &endp, 10);
+    if (endp == opt.c_str())
+        option_abort(argv);
+    if (*endp == 'G' || *endp == 'g')
+        v *= 1024ULL * 1024ULL * 1024ULL;
+    else if (*endp == 'M' || *endp == 'm')
+        v *= 1024ULL * 1024ULL;
+    else if (*endp == 'K' || *endp == 'k')
+        v *= 1024ULL;
+    else if (*endp != '\0')
+        option_abort(argv);
+    return static_cast<dav_size_t>(v);
+}
 
 static int parse_int(const std::string & opt, char** argv){
     try{
@@ -427,6 +471,27 @@ int parse_davix_options_generic(const std::string &opt_filter,
             case ACCEPTED_RETRY_DELAY:
                 p.params.setAcceptedRetryDelay(atoi(optarg));
                 break;
+            case PROTOCOL_OPT:
+                set_protocol_opt(p.params, std::string(optarg), argv);
+                break;
+            case NC_FILES_ROOT:
+                p.params.setNextcloudFilesRoot(optarg);
+                break;
+            case NC_UPLOADS_ROOT:
+                p.params.setNextcloudUploadsRoot(optarg);
+                break;
+            case NC_USERID:
+                p.params.setNextcloudUserId(optarg);
+                break;
+            case NC_CHUNK_THRESHOLD:
+                p.params.setNextcloudChunkThreshold(parse_size_bytes(optarg, argv));
+                break;
+            case NC_CHUNK_SIZE:
+                p.params.setNextcloudChunkSize(parse_size_bytes(optarg, argv));
+                break;
+            case STAGING_DIR:
+                p.params.setStagingDirectory(optarg);
+                break;
             case '?':
                 std::cout <<  p.help_msg;
                 exit(1);
@@ -595,6 +660,13 @@ std::string get_common_options(){
             "\t--timeout TIME:           Global timeout for the operation in seconds. default: infinite\n"
             "\t--trace:                  Specify one or more scopes to trace. (Ex: --trace log level(optional),header,file)\n"
             "\t--version, -V:            Display version\n"
+            "\t--protocol PROTO:         auto|http|webdav|s3|azure|gcloud|swift|cs3|nextcloud. default=auto\n"
+            "\t--nc-files-root URL:      Nextcloud files tree base URL (not parsed from the object URL)\n"
+            "\t--nc-uploads-root URL:    Nextcloud uploads collection base URL (.../uploads/{userid})\n"
+            "\t--nc-userid NAME:         Nextcloud username for the uploads collection\n"
+            "\t--nc-chunk-threshold SIZE:Chunked upload v2 threshold. default=100M (K/M/G suffix ok)\n"
+            "\t--nc-chunk-size SIZE:     Chunk size (>= 5M except last). default=10M\n"
+            "\t--staging-dir PATH:       Directory for POSIX write staging (mkstemp). default=DAVIX_STAGING_AREA or /tmp\n"
             "  Security Options:\n"
             "\t--capath CA_PATH:         Add an additional certificate authority directory\n"
             "\t--cert, -E CRED_PATH:     Client Certificate in PEM format\n"
