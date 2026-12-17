@@ -34,6 +34,8 @@ set(DAVIX_SOURCES
   fileops/iobuffmap.hpp                                  fileops/iobuffmap.cpp
   fileops/S3IO.hpp                                       fileops/S3IO.cpp
   fileops/SwiftIO.hpp                                    fileops/SwiftIO.cpp
+  fileops/NextcloudIO.hpp                                fileops/NextcloudIO.cpp
+  fileops/nextcloud_utils.hpp                            fileops/nextcloud_utils.cpp
 
                                                          hooks/davix_hooks.cpp
 

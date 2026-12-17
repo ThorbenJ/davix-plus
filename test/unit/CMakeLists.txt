@@ -19,6 +19,7 @@ add_executable(davix-unit-tests
   metalink-replica.cpp
   neon.cpp
   nextcloud-params.cpp
+  nextcloud-utils.cpp
   parser.cpp
   response-buffer.cpp
   session-factory.cpp

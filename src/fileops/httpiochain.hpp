@@ -50,7 +50,7 @@ struct FdHandler {
 
 // parameter handler for any IO Chain operation
 struct IOChainContext{
-    IOChainContext(Context & c, const Uri & u, const RequestParams * p): _context(c), _uri(u), _reqparams(p), _end_time() {
+    IOChainContext(Context & c, const Uri & u, const RequestParams * p): _context(c), _uri(u), _reqparams(p), _end_time(), _mtime(0) {
         if(_reqparams->getOperationTimeout()->tv_sec > 0){
             _end_time = Chrono::Clock(Chrono::Clock::Monolitic).now();
             _end_time += Chrono::Duration(_reqparams->getOperationTimeout()->tv_sec);
@@ -80,6 +80,9 @@ struct IOChainContext{
     // Keep track of how many bytes we've written to an fd, so as to avoid
     // writing the same bytes again in an event of retries / metalink recovery
     FdHandler fdHandler;
+
+    // POSIX staging mtime (from fstat), 0 if unknown
+    time_t _mtime;
 };
 
 // Davix IO chain
