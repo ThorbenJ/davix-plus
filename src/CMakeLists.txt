@@ -132,13 +132,13 @@ set_target_properties(libdavix PROPERTIES
 
 install(TARGETS libdavix DESTINATION ${LIB_INSTALL_DIR} )
 
-add_PkgConfigFile_for_Library("davix.pc" libdavix
-                               HEADER_DIRS "davix"
+add_PkgConfigFile_for_Library("davix+.pc" libdavix
+                               HEADER_DIRS "davix+"
                                CFLAGS " -D_FILE_OFFSET_BITS=64 "
-                               DESCRIPTION "Libdavix, IO library for HTTP based protocols"
+                               DESCRIPTION "libdavix+, IO library for HTTP based protocols (davix+ fork of CERN Davix)"
                                )
 #install pkgconfig
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/davix.pc
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/davix+.pc
         DESTINATION ${PKGCONFIG_FILES_DIR} )
 
 endif(SHARED_LIBRARY)

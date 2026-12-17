@@ -23,14 +23,14 @@ add_executable(davix_tool davix_tool_main.cpp)
 
 target_link_libraries(davix_tool davix_tool_lib libdavix)
 set_target_properties(davix_tool PROPERTIES
-                                OUTPUT_NAME "davix-http")
+                                OUTPUT_NAME "davix+-http")
 
 ## davix ls cmd line
 add_executable(davix_ls_tool davix_tool_ls_main.cpp)
 
 target_link_libraries(davix_ls_tool davix_tool_lib libdavix ${CMAKE_THREAD_LIBS_INIT})
 set_target_properties(davix_ls_tool PROPERTIES
-                                OUTPUT_NAME "davix-ls")
+                                OUTPUT_NAME "davix+-ls")
 
 
 ## davix get cmd line
@@ -38,14 +38,14 @@ add_executable(davix_get_tool davix_tool_get_main.cpp)
 
 target_link_libraries(davix_get_tool davix_tool_lib libdavix pthread ${CMAKE_THREAD_LIBS_INIT})
 set_target_properties(davix_get_tool PROPERTIES
-                                OUTPUT_NAME "davix-get")
+                                OUTPUT_NAME "davix+-get")
 
 ## davix put cmd line
 add_executable(davix_put_tool davix_tool_put_main.cpp)
 
 target_link_libraries(davix_put_tool davix_tool_lib libdavix pthread ${CMAKE_THREAD_LIBS_INIT})
 set_target_properties(davix_put_tool PROPERTIES
-                                OUTPUT_NAME "davix-put")
+                                OUTPUT_NAME "davix+-put")
 
 
 ## davix del cmd line
@@ -53,21 +53,21 @@ add_executable(davix_mkdir_tool davix_tool_mkcol_main.cpp)
 
 target_link_libraries(davix_mkdir_tool davix_tool_lib libdavix)
 set_target_properties(davix_mkdir_tool PROPERTIES
-                                OUTPUT_NAME "davix-mkdir")
+                                OUTPUT_NAME "davix+-mkdir")
 
 ## davix rm cmd line
 add_executable(davix_rm_tool davix_tool_rm_main.cpp)
 
 target_link_libraries(davix_rm_tool davix_tool_lib libdavix ${CMAKE_THREAD_LIBS_INIT})
 set_target_properties(davix_rm_tool PROPERTIES
-                                OUTPUT_NAME "davix-rm")
+                                OUTPUT_NAME "davix+-rm")
 
 ## davix mv cmd line
 add_executable(davix_mv_tool davix_tool_mv_main.cpp)
 
 target_link_libraries(davix_mv_tool davix_tool_lib libdavix)
 set_target_properties(davix_mv_tool PROPERTIES
-                                OUTPUT_NAME "davix-mv")
+                                OUTPUT_NAME "davix+-mv")
 
 
 
@@ -81,7 +81,7 @@ if (ENABLE_THIRD_PARTY_COPY)
 
     target_link_libraries(davix_cp_tool davix_copy davix_tool_lib libdavix)
     set_target_properties(davix_cp_tool PROPERTIES
-                                OUTPUT_NAME "davix-cp")
+                                OUTPUT_NAME "davix+-cp")
 
     install(TARGETS davix_cp_tool
             DESTINATION ${BIN_INSTALL_DIR}/)

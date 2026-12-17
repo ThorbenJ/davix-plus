@@ -43,6 +43,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/version.cmake OPTIONAL)
 message("Configuring cmake for davix version: ${VERSION_FULL}")
 
 set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/modules/")
+set(APPLICATION_NAME "davix+")
 option(SHARED_LIBRARY "generate shared library" TRUE)
 option(STATIC_LIBRARY  "generate static library" FALSE)
 
@@ -62,7 +63,7 @@ include(CMakeCXX17Support REQUIRED)
 include(PortabilityGNUCheck REQUIRED)
 
 
-set(OUTPUT_NAME_DAVIX "davix")
+set(OUTPUT_NAME_DAVIX "davix+")
 
 # components
 option(ENABLE_TOOLS "enable or disable tools " TRUE)
@@ -137,7 +138,7 @@ configure_file("${CMAKE_SOURCE_DIR}/include/davix/features.hpp.in"
                @ONLY)
 
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/davix/
-        DESTINATION ${INCLUDE_INSTALL_DIR}/davix
+        DESTINATION ${INCLUDE_INSTALL_DIR}/davix+
         PATTERN "*.in" EXCLUDE)
 
 ##############################################################################
