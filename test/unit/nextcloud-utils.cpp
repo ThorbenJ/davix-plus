@@ -1,4 +1,5 @@
 #include <fileops/nextcloud_utils.hpp>
+#include <davix.hpp>
 #include <gtest/gtest.h>
 
 using namespace Davix;
@@ -27,6 +28,13 @@ TEST(NextcloudUtils, xmlDetect) {
         "<d:prop xmlns:nc=\"http://nextcloud.org/ns\"><nc:is-encrypted>0</nc:is-encrypted></d:prop>"));
     EXPECT_FALSE(nextcloudXmlIndicatesNextcloud("<d:multistatus xmlns:d=\"DAV:\"/>"));
     EXPECT_FALSE(nextcloudXmlIndicatesNextcloud("https://example/remote.php/dav/files/alice/x"));
+}
+
+TEST(NextcloudUtils, hostKey) {
+    Uri u("https://nextcloud.example:8443/remote.php/dav/files/alice/x");
+    EXPECT_EQ("nextcloud.example:8443", nextcloudHostKey(u));
+    Uri v("http://127.0.0.1/foo");
+    EXPECT_EQ("127.0.0.1", nextcloudHostKey(v));
 }
 
 TEST(NextcloudUtils, headerDetect) {

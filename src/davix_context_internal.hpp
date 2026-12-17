@@ -42,6 +42,11 @@ struct ContextExplorer{
 static SessionFactory & SessionFactoryFromContext(Context & c);
 static RedirectionResolver & RedirectionResolverFromContext(Context &c);
 
+/// cache Auto-detect of Nextcloud for a host key (host[:port])
+static void cacheNextcloudHost(Context & c, const std::string & host_key, bool is_nc);
+/// 1 = Nextcloud, 0 = unknown, -1 = seen as not Nextcloud
+static int lookupNextcloudHost(Context & c, const std::string & host_key);
+
 };
 
 

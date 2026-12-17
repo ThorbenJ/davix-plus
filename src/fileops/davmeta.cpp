@@ -42,6 +42,7 @@
 #include <utils/stringutils.hpp>
 #include "libs/alibxx/crypto/base64.hpp"
 #include <neon/neonrequest.hpp>
+#include "nextcloud_utils.hpp"
 
 
 using namespace StrUtil;
@@ -103,6 +104,7 @@ int dav_stat_mapper_webdav(Context &context, const RequestParams* params, const 
             std::string response = req_webdav_propfind(&req, &tmp_err);
 
             if (!tmp_err) {
+                nextcloudConsiderResponse(context, url, response, &req);
                 parser.parseChunk(response);
                 std::deque<FileProperties>& props = parser.getProperties();
 
@@ -262,6 +264,7 @@ void getQuotaInfo(Context & c, const Uri & url, const RequestParams *p, QuotaInf
         DavPropXMLParser parser;
         auto content = req.getAnswerContent();
         std::string response = (content != NULL) ? content : "";
+        nextcloudConsiderResponse(c, url, response, &req);
         parser.parseChunk(response);
         std::deque<FileProperties> & props = parser.getProperties();
 
@@ -495,6 +498,8 @@ void webdav_start_listing_query(std::unique_ptr<DirHandle> & handle, Context & c
 
     http_req.beginRequest(&tmp_err);
     checkDavixError(&tmp_err);
+
+    nextcloudConsiderResponse(context, url, std::string(), &http_req);
 
     check_file_status(http_req, davix_scope_directory_listing_str());
 

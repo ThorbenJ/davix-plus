@@ -43,6 +43,11 @@ bool nextcloudXmlIndicatesNextcloud(const std::string & xml);
 
 bool nextcloudHeadersIndicateNextcloud(const HeaderVec & headers);
 
+std::string nextcloudHostKey(const Uri & uri);
+
+/// cache a positive Nextcloud Auto-detect from a response body and/or headers
+void nextcloudConsiderResponse(Context & ctx, const Uri & uri, const std::string & body, HttpRequest * req);
+
 }
 
 #endif

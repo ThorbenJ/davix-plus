@@ -23,6 +23,7 @@
 #include "nextcloud_utils.hpp"
 
 #include <core/ContentProvider.hpp>
+#include <davix_context_internal.hpp>
 #include <fileops/fileutils.hpp>
 #include <utils/davix_logger_internal.hpp>
 #include <ctime>
@@ -33,7 +34,16 @@ namespace Davix {
 static bool is_nextcloud_operation(IOChainContext & context) {
     if (context._reqparams == NULL)
         return false;
-    return context._reqparams->getProtocol() == RequestProtocol::Nextcloud;
+    const RequestProtocol::Protocol proto = context._reqparams->getProtocol();
+    if (proto == RequestProtocol::Nextcloud)
+        return true;
+    if (proto != RequestProtocol::Auto)
+        return false;
+    return ContextExplorer::lookupNextcloudHost(context._context, nextcloudHostKey(context._uri)) == 1;
+}
+
+static void cacheFromRequest(IOChainContext & iocontext, HttpRequest & req) {
+    nextcloudConsiderResponse(iocontext._context, iocontext._uri, std::string(), &req);
 }
 
 static bool should_chunk(IOChainContext & context, dav_size_t size) {
@@ -93,6 +103,7 @@ dav_ssize_t NextcloudIO::writeSinglePut(IOChainContext & iocontext, ContentProvi
         req.setRequestBody(provider);
         req.executeRequest(&tmp_err);
         checkRequest(req, &tmp_err, "write error: ");
+        cacheFromRequest(iocontext, req);
     }
     checkDavixError(&tmp_err);
     return provider.getSize();
@@ -197,6 +208,7 @@ dav_ssize_t NextcloudIO::writeChunked(IOChainContext & iocontext, ContentProvide
         move.setRequestMethod("MOVE");
         move.executeRequest(&move_err);
         checkRequest(move, &move_err, "Nextcloud MOVE .file error: ");
+        cacheFromRequest(iocontext, move);
     } catch (...) {
         abortUpload(iocontext, collection_url);
         throw;

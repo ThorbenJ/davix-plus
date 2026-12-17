@@ -21,6 +21,7 @@
 
 #include "nextcloud_utils.hpp"
 
+#include <davix_context_internal.hpp>
 #include <chrono>
 #include <cctype>
 #include <cstdio>
@@ -88,6 +89,26 @@ bool nextcloudHeadersIndicateNextcloud(const HeaderVec & headers) {
             return true;
     }
     return false;
+}
+
+std::string nextcloudHostKey(const Uri & uri) {
+    std::ostringstream ss;
+    ss << uri.getHost();
+    const int port = uri.getPort();
+    if (port > 0)
+        ss << ":" << port;
+    return ss.str();
+}
+
+void nextcloudConsiderResponse(Context & ctx, const Uri & uri, const std::string & body, HttpRequest * req) {
+    bool hit = nextcloudXmlIndicatesNextcloud(body);
+    if (!hit && req != NULL) {
+        HeaderVec headers;
+        req->getAnswerHeaders(headers);
+        hit = nextcloudHeadersIndicateNextcloud(headers);
+    }
+    if (hit)
+        ContextExplorer::cacheNextcloudHost(ctx, nextcloudHostKey(uri), true);
 }
 
 }

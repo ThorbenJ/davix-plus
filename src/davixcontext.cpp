@@ -33,6 +33,7 @@
 #include <curl/curl.h>
 
 #include <set>
+#include <map>
 #include <mutex>
 
 namespace Davix{
@@ -53,7 +54,9 @@ struct ContextInternal
     ContextInternal():
         _fsess(new SessionFactory()),
         _redirectionResolver(new RedirectionResolver(!redirCachingDisabled())),
-        _hook_list()
+        _hook_list(),
+        _nc_detect_lock(),
+        _nc_detect()
     {
             DAVIX_SLOG(DAVIX_LOG_DEBUG, DAVIX_LOG_CORE, "libdavix path {}, version: {}", getLibPath(), version());
     }
@@ -61,8 +64,12 @@ struct ContextInternal
     ContextInternal(const ContextInternal & orig) :
         _fsess(new SessionFactory()),
         _redirectionResolver(new RedirectionResolver(!redirCachingDisabled())),
-        _hook_list(orig._hook_list)
+        _hook_list(orig._hook_list),
+        _nc_detect_lock(),
+        _nc_detect()
     {
+        std::lock_guard<std::mutex> lock(orig._nc_detect_lock);
+        _nc_detect = orig._nc_detect;
     }
 
     virtual ~ContextInternal(){}
@@ -79,6 +86,9 @@ struct ContextInternal
     std::unique_ptr<SessionFactory>  _fsess;
     std::unique_ptr<RedirectionResolver> _redirectionResolver;
     HookList _hook_list;
+
+    mutable std::mutex _nc_detect_lock;
+    std::map<std::string, int> _nc_detect;
 };
 
 ///////////////////////////////////////////////////////////////
@@ -153,6 +163,23 @@ SessionFactory& ContextExplorer::SessionFactoryFromContext(Context & c){
 
 RedirectionResolver & ContextExplorer::RedirectionResolverFromContext(Context &c) {
     return *c._intern->getRedirectionResolver();
+}
+
+void ContextExplorer::cacheNextcloudHost(Context & c, const std::string & host_key, bool is_nc) {
+    if (host_key.empty())
+        return;
+    std::lock_guard<std::mutex> lock(c._intern->_nc_detect_lock);
+    c._intern->_nc_detect[host_key] = is_nc ? 1 : -1;
+}
+
+int ContextExplorer::lookupNextcloudHost(Context & c, const std::string & host_key) {
+    if (host_key.empty())
+        return 0;
+    std::lock_guard<std::mutex> lock(c._intern->_nc_detect_lock);
+    std::map<std::string, int>::const_iterator it = c._intern->_nc_detect.find(host_key);
+    if (it == c._intern->_nc_detect.end())
+        return 0;
+    return it->second;
 }
 
 LibPath::LibPath(){
