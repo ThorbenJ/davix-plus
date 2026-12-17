@@ -1,3 +1,12 @@
+# davix+
+
+This tree is **davix+**, a fork of CERN Davix 0.9.0. Installed names are
+`libdavix+`, `include/davix+/`, `davix+.pc`, and `davix+-*` tools so they do
+not collide with a parallel stock Davix. C++ symbols remain `Davix`. See
+[DAVIXPLUS.md](DAVIXPLUS.md).
+
+Upstream documentation and the original README follow.
+
 # Davix
 
 [![build status](https://gitlab.cern.ch/dmc/davix/badges/devel/pipeline.svg)](https://gitlab.cern.ch/dmc/davix/commits/devel)
