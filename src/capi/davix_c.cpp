@@ -23,12 +23,7 @@
 #include <cerrno>
 #include <ctime>
 
-using Davix::Context;
-using Davix::RequestParams;
-using Davix::DavPosix;
-using Davix::DavixError;
-using Davix::RequestProtocol;
-using Davix::StatusCode;
+using namespace Davix;
 
 static Context* as_ctx(davix_sess_t s) {
     return reinterpret_cast<Context*>(s);

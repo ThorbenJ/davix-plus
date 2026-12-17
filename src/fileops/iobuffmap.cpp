@@ -400,7 +400,7 @@ bool HttpIOBuffer::open(IOChainContext & iocontext, int flags){
         if(_file_exist && !(flags & O_TRUNC)){
             DAVIX_SLOG(DAVIX_LOG_TRACE, DAVIX_LOG_CHAIN, "Open-for-update: GET {} into staging fd {}", iocontext._uri, _local->_fd);
             _start->readToFd(iocontext, _local->_fd, 0);
-            if(lseek(_local->_fd, 0, SEEK_SET) < 0){
+            if(::lseek(_local->_fd, 0, SEEK_SET) < 0){
                 throw DavixException(davix_scope_io_buff(), StatusCode::SystemError,
                                      std::string("Impossible to rewind staging file: ").append(strerror(errno)));
             }
@@ -555,7 +555,7 @@ dav_ssize_t HttpIOBuffer::write(IOChainContext & iocontext, const void *buf, dav
     }
 
     do{
-        ret = pwrite(_local->_fd, buf, static_cast<size_t>(count), _pos);
+        ret = ::pwrite(_local->_fd, buf, static_cast<size_t>(count), _pos);
 
         if (ret == -1 && errno == EINTR) {
             continue;
