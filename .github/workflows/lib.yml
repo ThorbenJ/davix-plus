@@ -1,0 +1,72 @@
+name: libdavix+
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            pair: amd64
+          - runner: ubuntu-24.04-arm
+            pair: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++ cmake ninja-build pkg-config \
+            libxml2-dev libssl-dev libcurl4-openssl-dev \
+            nlohmann-json3-dev libgtest-dev zlib1g-dev uuid-dev python3
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DSHARED_LIBRARY=ON \
+            -DSTATIC_LIBRARY=OFF \
+            -DENABLE_TOOLS=ON \
+            -DDAVIX_TESTS=ON \
+            -DENABLE_THIRD_PARTY_COPY=OFF \
+            -DCMAKE_INSTALL_PREFIX=/usr
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Unit and C ABI tests
+        run: ctest --test-dir build --output-on-failure -R 'unit-tests|c-abi-test'
+
+      - name: Stage install
+        run: |
+          cmake --install build --prefix "${PWD}/stage/usr"
+          tar -C stage -czf "libdavixplus-linux-${{ matrix.pair }}.tar.gz" usr
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libdavixplus-linux-${{ matrix.pair }}
+          path: libdavixplus-linux-${{ matrix.pair }}.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.tar.gz
