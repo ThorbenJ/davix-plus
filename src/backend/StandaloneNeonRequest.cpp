@@ -23,8 +23,10 @@
 #include <status/davixstatusrequest.hpp>
 #include <core/ContentProvider.hpp>
 #include <neon/neonsession.hpp>
+#include <libs/alibxx/crypto/base64.hpp>
 #include <ne_redirect.h>
 #include <ne_request.h>
+#include <strings.h>
 
 #define DBG(message) std::cerr << __FILE__ << ":" << __LINE__ << " -- " << #message << " = " << message << std::endl;
 
@@ -241,6 +243,28 @@ Status StandaloneNeonRequest::startRequest() {
   //----------------------------------------------------------------------------
   for(size_t i = 0; i < _headers.size(); i++) {
     ne_add_request_header(_neon_req, _headers[i].first.c_str(),  _headers[i].second.c_str());
+  }
+
+  // Neon challenge-response never runs: davix uses ne_begin_request and treats
+  // a first-request 401 as fatal. Nextcloud (and most HTTP basic servers) need
+  // the Authorization header on the first PUT/PROPFIND.
+  bool has_authorization = false;
+  for(size_t i = 0; i < _headers.size(); i++) {
+    if(strcasecmp(_headers[i].first.c_str(), "Authorization") == 0) {
+      has_authorization = true;
+      break;
+    }
+  }
+  if(!has_authorization) {
+    const std::pair<std::string, std::string> &id = _params.getClientLoginPassword();
+    if(!id.first.empty()) {
+      const std::string raw = id.first + ":" + id.second;
+      const std::string b64 = Base64::base64_encode(
+          reinterpret_cast<unsigned char const*>(raw.data()),
+          static_cast<unsigned int>(raw.size()));
+      const std::string value = "Basic " + b64;
+      ne_add_request_header(_neon_req, "Authorization", value.c_str());
+    }
   }
 
   //----------------------------------------------------------------------------

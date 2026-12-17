@@ -67,6 +67,12 @@ per-Context. Do not share a parent Context across `fork()`.
 Prefer neon (`DAVIX_USE_LIBCURL` unset, `LIBCURL_BACKEND_BY_DEFAULT=OFF`).
 This fork does not implement curl basic auth.
 
+Davix drives neon with `ne_begin_request` and treats a first-request 401 as
+fatal, so challenge-response never runs. When `setClientLoginPassword` is set
+(or `--userlogin`/`--userpass` on the tools), the neon backend sends
+preemptive `Authorization: Basic`. Nextcloud 35 testdev required that for PUT
+and PROPFIND.
+
 ## Versioning
 
 Library version follows CERN Davix (`0.9.0` at the fork point). GitHub Actions

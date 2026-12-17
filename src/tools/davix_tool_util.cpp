@@ -100,6 +100,10 @@ int configureAuth(OptParams & opts){
     opts.params.setClientCertCallbackX509(&authCallbackCert, &opts);
     // setup client login / password
     opts.params.setClientLoginPasswordCallback(&authCallbackLoginPassword, &opts);
+    if(opts.userlogpasswd_through_cmdline || !opts.userlogpasswd.first.empty()) {
+        opts.params.setClientLoginPassword(opts.userlogpasswd.first,
+                                           opts.userlogpasswd.second);
+    }
 
     //setup aws creds
     if(opts.aws_auth.first.empty() == false){
