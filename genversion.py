@@ -119,6 +119,14 @@ class GitDescribe:
         if not self.versionFragments:
             raise Exception("Unable to parse version fragments of {0}".format(self.description))
 
+        # Last fragment may have a trailing letter (calver tags like v2026.12.17a).
+        self.tagSuffix = None
+        last = self.versionFragments[-1]
+        m = re.match(r'^(\d+)([A-Za-z][A-Za-z0-9]*)?$', last)
+        if m:
+            self.versionFragments[-1] = m.group(1)
+            self.tagSuffix = m.group(2)
+
         if len(self.versionFragments) != 2 and len(self.versionFragments) != 3:
             raise Exception("Unable to understand version fragments ({0}) of {1}".format(self.versionFragments, self.description))
 
@@ -138,8 +146,15 @@ class GitDescribe:
     def buildMiniPatch(self):
         self.miniPatch = None
 
+        if self.tagSuffix:
+            self.miniPatch = self.tagSuffix
+
         if self.commitHash:
-            self.miniPatch = "{0}.{1}".format(self.numberOfCommits, self.commitHash)
+            extra = "{0}.{1}".format(self.numberOfCommits, self.commitHash)
+            if not self.miniPatch:
+                self.miniPatch = extra
+            else:
+                self.miniPatch += "." + extra
 
         if self.isDirty():
             if not self.miniPatch:
