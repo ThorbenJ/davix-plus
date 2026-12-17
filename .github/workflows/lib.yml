@@ -59,7 +59,8 @@ jobs:
 
       - name: Stage install
         run: |
-          cmake --install build --prefix "${PWD}/stage/usr"
+          # Absolute BIN_INSTALL_DIR=/usr/bin ignores cmake --install --prefix.
+          DESTDIR="${PWD}/stage" cmake --install build
           tar -C stage -czf "libdavixplus-linux-${{ matrix.pair }}.tar.gz" usr
 
       - uses: actions/upload-artifact@v4
