@@ -50,3 +50,17 @@ install(TARGETS davix-unit-tests
   DESTINATION ${BIN_INSTALL_DIR}/)
 
 add_test(unit-tests davix-unit-tests)
+
+add_executable(davix-c-abi-test c-abi.c)
+set_target_properties(davix-c-abi-test PROPERTIES
+  LINKER_LANGUAGE CXX
+  C_STANDARD 99
+)
+target_include_directories(davix-c-abi-test PRIVATE
+  ${PROJECT_SOURCE_DIR}/include/davix
+)
+target_link_libraries(davix-c-abi-test
+  libdavix
+  ${CMAKE_THREAD_LIBS_INIT}
+)
+add_test(c-abi-test davix-c-abi-test)

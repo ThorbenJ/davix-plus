@@ -81,6 +81,7 @@ set(DAVIX_SOURCES
   xml/swiftpropparser.hpp                                xml/swiftpropparser.cpp
 
   davixcontext.cpp
+  capi/davix_c.cpp
   $<TARGET_OBJECTS:LibNeonObjects>
 )
 
