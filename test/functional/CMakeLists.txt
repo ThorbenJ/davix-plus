@@ -80,9 +80,6 @@ add_library(test_davix_functional_lib STATIC ${src_davix_test_lib})
 add_executable(davix-tester ../TestcaseHandler.cpp davix-tester.cpp)
 target_link_libraries(davix-tester libdavix test_davix_functional_lib)
 
-install(TARGETS davix-tester
-  DESTINATION ${BIN_INSTALL_DIR}/)
-
 ### DEPRECATED, to remove soon
 
 # function(test_dav_endpoint_ronly name cred)

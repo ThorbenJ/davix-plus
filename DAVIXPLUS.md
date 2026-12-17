@@ -36,6 +36,9 @@ A non-dev prefix install does not overwrite CERN Davix files:
 | man | `davix-get.1`, `libdavix.3` | `davix+-get.1`, `libdavix+.3` |
 | docs | `share/doc/davix/` | `share/doc/davix+/` |
 
+Test binaries (`davix-unit-tests`, `davix-tester`) stay in the build tree and
+are not installed.
+
 Internal source still lives under `include/davix/`. `#include <davix.hpp>` and
 `#include <davix.h>` work with `pkg-config --cflags davix+`.
 
