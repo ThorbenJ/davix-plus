@@ -431,6 +431,13 @@ public:
     /// perform in case it receives 202-Accepted on a GET request
     /// @param delay the delay in seconds
     void setAcceptedRetryDelay(int delay);
+
+    /// directory used for POSIX write staging (mkstemp).
+    /// Empty means fall back to DAVIX_STAGING_AREA, then /tmp.
+    void setStagingDirectory(const std::string & path);
+
+    /// current staging directory, or empty if unset
+    const std::string & getStagingDirectory() const;
 private:
 
    // dptr

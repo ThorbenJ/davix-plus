@@ -319,7 +319,11 @@ HttpIOBuffer::~HttpIOBuffer(){
 }
 
 static std::string stagingDirectory(IOChainContext & iocontext){
-    (void) iocontext;
+    if(iocontext._reqparams){
+        const std::string & dir = iocontext._reqparams->getStagingDirectory();
+        if(!dir.empty())
+            return dir;
+    }
     return EnvUtils::getStagingAreaValue();
 }
 

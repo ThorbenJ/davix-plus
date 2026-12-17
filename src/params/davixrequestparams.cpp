@@ -120,7 +120,8 @@ struct RequestParamsInternal{
         _copy_mode(CopyMode::Push),
         _support_100continue(true),
         _accepted_retry(180), // wait for half an hour by default
-        _accepted_delay(10)
+        _accepted_delay(10),
+        _staging_directory()
     {
         timespec_clear(&connexion_timeout);
         timespec_clear(&ops_timeout);
@@ -172,7 +173,8 @@ struct RequestParamsInternal{
         _copy_mode(param_private._copy_mode),
         _support_100continue(param_private._support_100continue),
         _accepted_retry(param_private._accepted_retry),
-        _accepted_delay(param_private._accepted_delay) {
+        _accepted_delay(param_private._accepted_delay),
+        _staging_directory(param_private._staging_directory) {
 
         timespec_copy(&(connexion_timeout), &(param_private.connexion_timeout));
         timespec_copy(&(ops_timeout), &(param_private.ops_timeout));
@@ -252,6 +254,9 @@ struct RequestParamsInternal{
 
     // delay in seconds between retries in case davix receives 202-Accepted
     int _accepted_delay;
+
+    // POSIX write staging directory (empty = DAVIX_STAGING_AREA or /tmp)
+    std::string _staging_directory;
 
     // method
     inline void regenerateStateUid(){
@@ -623,6 +628,14 @@ int RequestParams::getAcceptedRetryDelay() const {
 
 void RequestParams::setAcceptedRetryDelay(int delay) {
   d_ptr->_accepted_delay = delay;
+}
+
+void RequestParams::setStagingDirectory(const std::string & path) {
+  d_ptr->_staging_directory = path;
+}
+
+const std::string & RequestParams::getStagingDirectory() const {
+  return d_ptr->_staging_directory;
 }
 
 // suppress useless warning
