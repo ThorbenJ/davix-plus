@@ -15,6 +15,8 @@ add_executable(davix-unit-tests
   content-provider.cpp
   context.cpp
   datetime.cpp
+  errno-map.cpp
+  iobuffmap-stage.cpp
   digest-extractor.cpp
   gcloud.cpp
   metalink-replica.cpp

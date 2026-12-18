@@ -163,6 +163,10 @@ void davix_errno_to_davix_error(int errcode, const std::string & scope, const st
             c = StatusCode::IsNotADirectory;
             msg_final = "is not a directory" + msg;
             break;
+        case ENOSPC:
+            c = StatusCode::InsufficientStorage;
+            msg_final = "No space left " + msg;
+            break;
         default:
             c = StatusCode::SystemError;
             msg_final = std::string(strerror(errcode)) +  " " + msg;

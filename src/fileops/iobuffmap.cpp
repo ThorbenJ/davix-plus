@@ -338,8 +338,10 @@ IOBufferLocalFile* createLocalBuffer(const std::string & staging_area){
 
     int fd;
     if( (fd = mkstemp(&buffer[0])) < 0){
-        DAVIX_SLOG(DAVIX_LOG_TRACE, DAVIX_LOG_CHAIN, "Error during temporary file creation for HTTPIO {}: {}", &buffer[0], strerror(errno));
-        return NULL;
+        const int saved = errno;
+        DAVIX_SLOG(DAVIX_LOG_TRACE, DAVIX_LOG_CHAIN, "Error during temporary file creation for HTTPIO {}: {}", &buffer[0], strerror(saved));
+        errno_to_davix_exception(saved, davix_scope_io_buff(),
+                                 "Impossible to create staging file");
     }
     return new IOBufferLocalFile(fd, &buffer[0]);
 }
@@ -393,16 +395,13 @@ bool HttpIOBuffer::open(IOChainContext & iocontext, int flags){
 
     if(wantWrite(flags) && _local.get() == NULL){
         _local.reset(createLocalBuffer(stagingDirectory(iocontext)));
-        if(_local.get() == NULL){
-            throw DavixException(davix_scope_io_buff(), StatusCode::SystemError,
-                                 std::string("Impossible to create staging file: ").append(strerror(errno)));
-        }
         if(_file_exist && !(flags & O_TRUNC)){
             DAVIX_SLOG(DAVIX_LOG_TRACE, DAVIX_LOG_CHAIN, "Open-for-update: GET {} into staging fd {}", iocontext._uri, _local->_fd);
             _start->readToFd(iocontext, _local->_fd, 0);
             if(::lseek(_local->_fd, 0, SEEK_SET) < 0){
-                throw DavixException(davix_scope_io_buff(), StatusCode::SystemError,
-                                     std::string("Impossible to rewind staging file: ").append(strerror(errno)));
+                const int saved = errno;
+                errno_to_davix_exception(saved, davix_scope_io_buff(),
+                                         "Impossible to rewind staging file");
             }
         }else{
             _file_size = 0;
@@ -560,8 +559,9 @@ dav_ssize_t HttpIOBuffer::write(IOChainContext & iocontext, const void *buf, dav
         if (ret == -1 && errno == EINTR) {
             continue;
         } else if (ret < 0) {
-            throw DavixException(davix_scope_io_buff(),
-                                   StatusCode::SystemError, std::string("Impossible to write to fd").append(strerror(errno)));
+            const int saved = errno;
+            errno_to_davix_exception(saved, davix_scope_io_buff(),
+                                     "Impossible to write to fd");
         } else {
             _pos += ret;
             write_len -= ret;
@@ -595,8 +595,9 @@ dav_ssize_t HttpIOBuffer::pwrite(IOChainContext & iocontext, const void *buf, da
         if (ret == -1 && errno == EINTR) {
             continue;
         } else if (ret < 0) {
-            throw DavixException(davix_scope_io_buff(),
-                                   StatusCode::SystemError, std::string("Impossible to write to fd").append(strerror(errno)));
+            const int saved = errno;
+            errno_to_davix_exception(saved, davix_scope_io_buff(),
+                                     "Impossible to write to fd");
         } else {
             p += ret;
             cur += ret;

@@ -63,6 +63,11 @@ Internal source still lives under `include/davix/`. `#include <davix.hpp>` and
   also taxes `open(O_CREAT)` and POSIX unlink. Metalink replica failover on
   a 404 of the primary is unchanged. Default operation retry stays 3 for
   transient failures. There is no C ABI retry knob.
+- Local staging errno is POSIX: mkstemp / lseek / pwrite failures use
+  `errno_to_davix_exception`, so `EACCES` is `PermissionRefused` and
+  `davix_error_to_errno` returns `EACCES` (not `EIO` via `SystemError`).
+  `ENOSPC` maps to `InsufficientStorage`. Logic errors without an errno
+  stay `SystemError`.
 - Chunk v2 (NC 35/36): MKCOL `{uploads}/{id}/`, PUT `00001`…N, MOVE `{id}/.file`
   with `Destination`, `OC-Total-Length`, `X-OC-Mtime`. Abort is DELETE of the
   upload folder. Default threshold 100 MiB, chunk size 10 MiB (min 5 MiB except
