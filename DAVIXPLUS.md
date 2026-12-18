@@ -50,6 +50,9 @@ Internal source still lives under `include/davix/`. `#include <davix.hpp>` and
 - Auto: when protocol is `Auto`, detect from PROPFIND XML namespaces
   `{http://owncloud.org/ns}` / `{http://nextcloud.org/ns}` or from
   `X-OC-Mtime: accepted`. Never from the URL path. Cache by host on `Context`.
+- POSIX stat: protocol Nextcloud (or Auto after that Context cache) uses
+  Depth-0 PROPFIND like WebDAV, so collections are `S_ISDIR`. Protocol
+  Http stays HEAD (always `S_IFREG`).
 - Chunk v2 (NC 35/36): MKCOL `{uploads}/{id}/`, PUT `00001`…N, MOVE `{id}/.file`
   with `Destination`, `OC-Total-Length`, `X-OC-Mtime`. Abort is DELETE of the
   upload folder. Default threshold 100 MiB, chunk size 10 MiB (min 5 MiB except

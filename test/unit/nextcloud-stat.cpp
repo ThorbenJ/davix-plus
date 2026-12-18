@@ -21,6 +21,9 @@
 #include <gtest/gtest.h>
 #include <cstring>
 #include <sys/stat.h>
+#include <davix.hpp>
+#include <davix_context_internal.hpp>
+#include <fileops/nextcloud_utils.hpp>
 #include <xml/davpropxmlparser.hpp>
 
 using namespace Davix;
@@ -91,4 +94,44 @@ TEST(NextcloudStat, filePropfindIsReg) {
     EXPECT_EQ(65536, f.info.size);
     EXPECT_EQ(1734523200, f.info.mtime);
     EXPECT_STREQ("notes.txt", f.filename.c_str());
+}
+
+TEST(NextcloudStat, mapperNextcloudUsesWebdav) {
+    Context ctx;
+    Uri uri("http://127.0.0.1/remote.php/dav/files/u/");
+    RequestParams p;
+    p.setProtocol(RequestProtocol::Nextcloud);
+    EXPECT_TRUE(davixStatUsesWebdavMapper(ctx, uri, p));
+}
+
+TEST(NextcloudStat, mapperWebdavUsesWebdav) {
+    Context ctx;
+    Uri uri("http://127.0.0.1/files/u/");
+    RequestParams p;
+    p.setProtocol(RequestProtocol::Webdav);
+    EXPECT_TRUE(davixStatUsesWebdavMapper(ctx, uri, p));
+}
+
+TEST(NextcloudStat, mapperHttpStaysHead) {
+    Context ctx;
+    Uri uri("http://127.0.0.1/files/u/");
+    RequestParams p;
+    p.setProtocol(RequestProtocol::Http);
+    EXPECT_FALSE(davixStatUsesWebdavMapper(ctx, uri, p));
+}
+
+TEST(NextcloudStat, mapperAutoNoCacheStaysHead) {
+    Context ctx;
+    Uri uri("http://127.0.0.1/files/u/");
+    RequestParams p;
+    EXPECT_EQ(RequestProtocol::Auto, p.getProtocol());
+    EXPECT_FALSE(davixStatUsesWebdavMapper(ctx, uri, p));
+}
+
+TEST(NextcloudStat, mapperAutoCachedNextcloudUsesWebdav) {
+    Context ctx;
+    Uri uri("http://127.0.0.1/files/u/");
+    ContextExplorer::cacheNextcloudHost(ctx, nextcloudHostKey(uri), true);
+    RequestParams p;
+    EXPECT_TRUE(davixStatUsesWebdavMapper(ctx, uri, p));
 }

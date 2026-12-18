@@ -213,22 +213,15 @@ dav_ssize_t incremental_listdir_parsing(HttpRequest* req, XMLPropParser * parser
 dav_ssize_t getStatInfo(Context & c, const Uri & url, const RequestParams * p,
                       struct StatInfo& st_info){
     RequestParams params(p);
-    configureRequestParamsProto(url, params);
     int ret =-1;
 
-    switch(params.getProtocol()){
-         case RequestProtocol::Webdav:
-            ret = dav_stat_mapper_webdav(c, &params, url, st_info);
-            break;
-        default:
-            if (isS3SignedURL(url)) {
-                // This endpoint won't accept a HEAD request, use GET instead
-                ret = dav_stat_mapper_http_get(c, &params, url, st_info);
-            } else {
-                ret = dav_stat_mapper_http(c, &params, url, st_info);
-            }
-            break;
-
+    if (davixStatUsesWebdavMapper(c, url, params)) {
+        ret = dav_stat_mapper_webdav(c, &params, url, st_info);
+    } else if (isS3SignedURL(url)) {
+        // This endpoint won't accept a HEAD request, use GET instead
+        ret = dav_stat_mapper_http_get(c, &params, url, st_info);
+    } else {
+        ret = dav_stat_mapper_http(c, &params, url, st_info);
     }
     DAVIX_SLOG(DAVIX_LOG_DEBUG, DAVIX_LOG_CHAIN, " davix_stat <-");
     return ret;

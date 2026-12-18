@@ -48,6 +48,11 @@ std::string nextcloudHostKey(const Uri & uri);
 /// cache a positive Nextcloud Auto-detect from a response body and/or headers
 void nextcloudConsiderResponse(Context & ctx, const Uri & uri, const std::string & body, HttpRequest * req);
 
+/// POSIX stat uses WebDAV PROPFIND (collections as S_ISDIR) for Webdav,
+/// Nextcloud, and Auto after a Context cache hit. Mutates params for
+/// URL-scheme Auto rewrite (dav://, s3://, …).
+bool davixStatUsesWebdavMapper(Context & ctx, const Uri & uri, RequestParams & params);
+
 }
 
 #endif

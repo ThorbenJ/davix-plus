@@ -22,6 +22,7 @@
 #include "nextcloud_utils.hpp"
 
 #include <davix_context_internal.hpp>
+#include <neon/neonrequest.hpp>
 #include <chrono>
 #include <cctype>
 #include <cstdio>
@@ -109,6 +110,19 @@ void nextcloudConsiderResponse(Context & ctx, const Uri & uri, const std::string
     }
     if (hit)
         ContextExplorer::cacheNextcloudHost(ctx, nextcloudHostKey(uri), true);
+}
+
+bool davixStatUsesWebdavMapper(Context & ctx, const Uri & uri, RequestParams & params) {
+    configureRequestParamsProto(uri, params);
+    switch (params.getProtocol()) {
+        case RequestProtocol::Webdav:
+        case RequestProtocol::Nextcloud:
+            return true;
+        case RequestProtocol::Auto:
+            return ContextExplorer::lookupNextcloudHost(ctx, nextcloudHostKey(uri)) == 1;
+        default:
+            return false;
+    }
 }
 
 }
