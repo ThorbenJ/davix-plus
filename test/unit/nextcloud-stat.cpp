@@ -24,6 +24,7 @@
 #include <davix.hpp>
 #include <davix_context_internal.hpp>
 #include <fileops/nextcloud_utils.hpp>
+#include <fileops/posix_stat.hpp>
 #include <xml/davpropxmlparser.hpp>
 
 using namespace Davix;
@@ -134,4 +135,28 @@ TEST(NextcloudStat, mapperAutoCachedNextcloudUsesWebdav) {
     ContextExplorer::cacheNextcloudHost(ctx, nextcloudHostKey(uri), true);
     RequestParams p;
     EXPECT_TRUE(davixStatUsesWebdavMapper(ctx, uri, p));
+}
+
+TEST(NextcloudStat, collectionPropfindCompletesPosixStat) {
+    FileProperties f = parseOne(kNcCollectionXml);
+    Context ctx;
+    Uri uri("http://127.0.0.1/remote.php/dav/files/localadmin/");
+    struct stat st;
+    davixCompletePosixStat(st, f.info, uri, ctx);
+    EXPECT_TRUE(S_ISDIR(st.st_mode));
+    EXPECT_GE(st.st_nlink, static_cast<nlink_t>(1));
+    EXPECT_NE(static_cast<ino_t>(0), st.st_ino);
+    EXPECT_NE(static_cast<dev_t>(0), st.st_dev);
+}
+
+TEST(NextcloudStat, filePropfindCompletesPosixStat) {
+    FileProperties f = parseOne(kNcFileXml);
+    Context ctx;
+    Uri uri("http://127.0.0.1/remote.php/dav/files/localadmin/notes.txt");
+    struct stat st;
+    davixCompletePosixStat(st, f.info, uri, ctx);
+    EXPECT_TRUE(S_ISREG(st.st_mode));
+    EXPECT_GE(st.st_nlink, static_cast<nlink_t>(1));
+    EXPECT_NE(static_cast<ino_t>(0), st.st_ino);
+    EXPECT_NE(static_cast<dev_t>(0), st.st_dev);
 }

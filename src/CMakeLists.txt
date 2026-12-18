@@ -36,6 +36,7 @@ set(DAVIX_SOURCES
   fileops/SwiftIO.hpp                                    fileops/SwiftIO.cpp
   fileops/NextcloudIO.hpp                                fileops/NextcloudIO.cpp
   fileops/nextcloud_utils.hpp                            fileops/nextcloud_utils.cpp
+  fileops/posix_stat.hpp                                 fileops/posix_stat.cpp
 
                                                          hooks/davix_hooks.cpp
 

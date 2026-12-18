@@ -35,6 +35,8 @@
 #include <set>
 #include <map>
 #include <mutex>
+#include <atomic>
+#include <cstdint>
 
 namespace Davix{
 
@@ -48,6 +50,15 @@ static bool redirCachingDisabled(){
     return EnvUtils::getDisableRedirectCachingFlag();
 }
 
+static std::atomic<uint64_t> posix_dev_seq{1};
+
+static uint64_t nextPosixDev() {
+    uint64_t id = posix_dev_seq.fetch_add(1, std::memory_order_relaxed);
+    if (id == 0)
+        id = posix_dev_seq.fetch_add(1, std::memory_order_relaxed);
+    return id;
+}
+
 ///  Implementation f the core logic in davix
 struct ContextInternal
 {
@@ -56,7 +67,8 @@ struct ContextInternal
         _redirectionResolver(new RedirectionResolver(!redirCachingDisabled())),
         _hook_list(),
         _nc_detect_lock(),
-        _nc_detect()
+        _nc_detect(),
+        _posix_dev(nextPosixDev())
     {
             DAVIX_SLOG(DAVIX_LOG_DEBUG, DAVIX_LOG_CORE, "libdavix path {}, version: {}", getLibPath(), version());
     }
@@ -66,7 +78,8 @@ struct ContextInternal
         _redirectionResolver(new RedirectionResolver(!redirCachingDisabled())),
         _hook_list(orig._hook_list),
         _nc_detect_lock(),
-        _nc_detect()
+        _nc_detect(),
+        _posix_dev(orig._posix_dev)
     {
         std::lock_guard<std::mutex> lock(orig._nc_detect_lock);
         _nc_detect = orig._nc_detect;
@@ -89,6 +102,7 @@ struct ContextInternal
 
     mutable std::mutex _nc_detect_lock;
     std::map<std::string, int> _nc_detect;
+    uint64_t _posix_dev;
 };
 
 ///////////////////////////////////////////////////////////////
@@ -180,6 +194,11 @@ int ContextExplorer::lookupNextcloudHost(Context & c, const std::string & host_k
     if (it == c._intern->_nc_detect.end())
         return 0;
     return it->second;
+}
+
+dev_t ContextExplorer::posixDev(Context & c) {
+    dev_t d = static_cast<dev_t>(c._intern->_posix_dev);
+    return d == 0 ? static_cast<dev_t>(1) : d;
 }
 
 LibPath::LibPath(){

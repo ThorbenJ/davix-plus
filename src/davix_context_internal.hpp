@@ -27,6 +27,7 @@
 #include <utils/davix_logger_internal.hpp>
 
 #include <dlfcn.h>
+#include <sys/types.h>
 
 
 namespace Davix {
@@ -46,6 +47,8 @@ static RedirectionResolver & RedirectionResolverFromContext(Context &c);
 static void cacheNextcloudHost(Context & c, const std::string & host_key, bool is_nc);
 /// 1 = Nextcloud, 0 = unknown, -1 = seen as not Nextcloud
 static int lookupNextcloudHost(Context & c, const std::string & host_key);
+/// per-Context st_dev for POSIX stat fill-in; never 0
+static dev_t posixDev(Context & c);
 
 };
 

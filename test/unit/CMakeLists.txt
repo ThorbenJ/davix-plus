@@ -21,6 +21,7 @@ add_executable(davix-unit-tests
   nextcloud-params.cpp
   nextcloud-stat.cpp
   nextcloud-utils.cpp
+  posix-stat.cpp
   parser.cpp
   response-buffer.cpp
   session-factory.cpp
