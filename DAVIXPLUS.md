@@ -52,7 +52,11 @@ Internal source still lives under `include/davix/`. `#include <davix.hpp>` and
   `X-OC-Mtime: accepted`. Never from the URL path. Cache by host on `Context`.
 - POSIX stat: protocol Nextcloud (or Auto after that Context cache) uses
   Depth-0 PROPFIND like WebDAV, so collections are `S_ISDIR`. Protocol
-  Http stays HEAD (always `S_IFREG`).
+  Http stays HEAD (always `S_IFREG`). `davix_posix_stat` always emits
+  `st_nlink >= 1` (2 for directories, 1 for files when the server omits
+  nlink), a stable non-zero `st_ino` (64-bit FNV-1a of the canonical URL;
+  trailing slash stripped; birthday ~2^32 URLs), and a per-Context
+  non-zero `st_dev`. Samba `VALID_STAT` is `st_ex_nlink != 0`.
 - Chunk v2 (NC 35/36): MKCOL `{uploads}/{id}/`, PUT `00001`…N, MOVE `{id}/.file`
   with `Destination`, `OC-Total-Length`, `X-OC-Mtime`. Abort is DELETE of the
   upload folder. Default threshold 100 MiB, chunk size 10 MiB (min 5 MiB except

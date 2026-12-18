@@ -23,6 +23,7 @@
 #include <core/ContentProvider.hpp>
 #include <file/davfile.hpp>
 #include <fileops/chain_factory.hpp>
+#include <fileops/posix_stat.hpp>
 
 namespace Davix{
 
@@ -289,7 +290,8 @@ int DavFile::stat(const RequestParams* params, struct stat * st, DavixError** er
             throw DavixException(davix_scope_meta(), StatusCode::InvalidArgument, "Argument stat NULL");
 
         StatInfo info;
-        statInfo(params, info).toPosixStat(*st);
+        statInfo(params, info);
+        davixCompletePosixStat(*st, info, d_ptr->_u, d_ptr->_c);
         return 0;
     }CATCH_DAVIX(err)
     return -1;

@@ -25,6 +25,7 @@
 #include <core/ContentProvider.hpp>
 #include <status/davixstatusrequest.hpp>
 #include <fileops/chain_factory.hpp>
+#include <fileops/posix_stat.hpp>
 #include <xml/davpropxmlparser.hpp>
 #include <utils/davix_env_variables.hpp>
 #include <utils/stringutils.hpp>
@@ -362,7 +363,10 @@ struct dirent* internal_readdir(DAVIX_DIR * dir, struct stat* st){
 
     if(dir->start_entry_name.size() >0) { // first entry
         if(st){
-            dir->start_entry_st.toPosixStat(*st);
+            Uri child(dir->uri);
+            child.addPathSegment(dir->start_entry_name);
+            davixCompletePosixStat(*st, dir->start_entry_st, child,
+                                   dir->io_context._context);
         }
         toDirent(dir->dir_info, dir->start_entry_name, dir->start_entry_st);
         dir->start_entry_name.clear();
@@ -376,7 +380,9 @@ struct dirent* internal_readdir(DAVIX_DIR * dir, struct stat* st){
     }
 
     if(st){
-         info.toPosixStat(*st);
+        Uri child(dir->uri);
+        child.addPathSegment(name);
+        davixCompletePosixStat(*st, info, child, dir->io_context._context);
     }
     toDirent(dir->dir_info, name, info);
     return dir->dir_info;
