@@ -69,6 +69,11 @@ public:
 ///
 ///  the Retry chain element handle the recovery using auto-retry for any "reading" operation of the I/O chain
 ///
+/// Status codes AutoRetry must not retry. HTTP 404 / FileNotFound is a
+/// completed answer. Metalink replica failover uses
+/// propagateNonRecoverableExceptions and is unchanged.
+bool davixStatusIsAutoRetryFinal(StatusCode::Code code);
+
 class AutoRetryOps: public HttpIOChain{
 public:
     AutoRetryOps();

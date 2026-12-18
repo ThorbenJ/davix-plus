@@ -51,6 +51,28 @@ void propagateNonRecoverableExceptions(DavixException & e){
     }
 }
 
+bool davixStatusIsAutoRetryFinal(StatusCode::Code code) {
+    switch (code) {
+        case StatusCode::RedirectionNeeded:
+        case StatusCode::OperationTimeout:
+        case StatusCode::ConnectionTimeout:
+        case StatusCode::PermissionRefused:
+        case StatusCode::FileNotFound:
+        case StatusCode::FileExist:
+        case StatusCode::IsADirectory:
+        case StatusCode::IsNotADirectory:
+        case StatusCode::InvalidArgument:
+        case StatusCode::InvalidFileHandle:
+        case StatusCode::AuthenticationError:
+        case StatusCode::LoginPasswordError:
+        case StatusCode::CredentialNotFound:
+        case StatusCode::Canceled:
+            return true;
+        default:
+            return false;
+    }
+}
+
 void metalink_check(){
     metalink_support_disabled = EnvUtils::getDisableMetalinkFlag();
 }
@@ -304,15 +326,8 @@ ReturnType autoRetryExecutor(HttpIOChain & chain, IOChainContext & io_context, E
 
             // propagate fatal exceptions and connection error exceptions
             propagateNonRecoverableExceptions(error);
-            // we can not recover from connexion timeout
-            // throw exception, cancel IO chain request
-            if(error.code() == StatusCode::ConnectionTimeout){
+            if (davixStatusIsAutoRetryFinal(error.code()))
                 throw error;
-            }
-            // we should also just give up if the server responds with 403 or 405
-            else if(error.code() == StatusCode::PermissionRefused){
-                throw error;
-            }
 
             DAVIX_SLOG(DAVIX_LOG_VERBOSE, DAVIX_LOG_CHAIN, "Negative result for operation: {}. After {} retry", error.what(), retry);
             if( retry >= max_retry){

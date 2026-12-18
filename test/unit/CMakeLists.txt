@@ -8,6 +8,7 @@ add_definitions( -DTEST_VALID_CERT="${TEST_CRED_PATH}" -DTEST_VALID_CERT_PASS="$
 add_executable(davix-unit-tests
   ../drunk-server/DrunkServer.cpp
 
+  auto-retry.cpp
   cache.cpp
   chrono.cpp
   config-parser.cpp

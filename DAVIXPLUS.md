@@ -57,6 +57,12 @@ Internal source still lives under `include/davix/`. `#include <davix.hpp>` and
   nlink), a stable non-zero `st_ino` (64-bit FNV-1a of the canonical URL;
   trailing slash stripped; birthday ~2^32 URLs), and a per-Context
   non-zero `st_dev`. Samba `VALID_STAT` is `st_ex_nlink != 0`.
+- POSIX 404 is final: AutoRetry does not retry `FileNotFound` (or other
+  definitive statuses: exist/directory/handle/auth). Neon already maps HTTP
+  404 once; the previous three attempts were AutoRetry on `statInfo`, which
+  also taxes `open(O_CREAT)` and POSIX unlink. Metalink replica failover on
+  a 404 of the primary is unchanged. Default operation retry stays 3 for
+  transient failures. There is no C ABI retry knob.
 - Chunk v2 (NC 35/36): MKCOL `{uploads}/{id}/`, PUT `00001`…N, MOVE `{id}/.file`
   with `Destination`, `OC-Total-Length`, `X-OC-Mtime`. Abort is DELETE of the
   upload folder. Default threshold 100 MiB, chunk size 10 MiB (min 5 MiB except
